@@ -1,0 +1,7 @@
+{
+  "title": "Grade 3 Practice",
+  "shuffle": true,
+  "activities": [
+    {"id":"sample","type":"fill","title":"Sample","prompt":"Type 'hello'","answer":["hello"]}
+  ]
+}

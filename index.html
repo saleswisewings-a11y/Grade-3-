@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grade 3 Interactive Activities — Nature Classroom</title>
+  <style>
+    /* --- Nature Classroom Theme --- */
+    :root{
+      --bg-grad-1:#d4fc79;
+      --bg-grad-2:#96e6a1;
+      --card:#ffffff;
+      --ink:#1f2937;
+      --muted:#475569;
+      --brand:#22c55e;
+      --brand-2:#16a34a;
+      --bad:#ef4444;
+      --good:#16a34a;
+      --warn:#f59e0b;
+      --shadow:0 8px 22px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Ubuntu, Cantarell, Helvetica Neue, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      margin:0;
+      color:var(--ink);
+      background: linear-gradient(180deg, var(--bg-grad-1), var(--bg-grad-2)) fixed;
+      min-height:100vh;
+    }
+    header{
+      display:flex;align-items:center;gap:12px;
+      padding:18px 20px;
+      background:rgba(255,255,255,0.25);
+      border-bottom:2px solid rgba(255,255,255,0.5);
+      backdrop-filter: blur(6px);
+    }
+    header h1{font-size:20px;margin:0;color:#166534}
+    .wrap{max-width:1000px;margin:24px auto;padding:0 16px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    button,.btn{
+      background:var(--brand);color:#fff;border:none;border-radius:12px;
+      padding:10px 14px;font-size:14px;cursor:pointer;box-shadow:var(--shadow)
+    }
+    button.secondary{background:#0ea5e9}
+    button.ghost{background:#ecfdf5;color:#166534;border:1px solid #bbf7d0}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    .cards{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .tab{padding:8px 12px;border-radius:999px;background:#ecfdf5;color:#166534;border:1px solid #bbf7d0;cursor:pointer}
+    .tab[aria-selected="true"]{background:var(--brand);color:#fff;border-color:transparent}
+    .activity{padding:8px}
+    h2{font-size:18px;margin:8px 0 6px;color:#14532d}
+    .prompt{font-size:16px;margin:6px 0 12px}
+    .option{display:flex;align-items:center;gap:8px;margin:6px 0;padding:8px;border-radius:12px;border:1px solid #e5e7eb;background:#f8fafc;cursor:pointer}
+    .option input{transform:scale(1.2)}
+    .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .pill{display:inline-flex;align-items:center;gap:8px;background:#ecfeff;border:1px solid #bae6fd;border-radius:999px;padding:8px 12px;cursor:grab;user-select:none}
+    .list{display:flex;flex-wrap:wrap;gap:10px}
+    .dropzone{min-height:44px;background:#f0fdf4;border:2px dashed #86efac;border-radius:12px;padding:10px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+    .feedback{margin-top:10px;font-weight:600}
+    .good{color:var(--good)}
+    .bad{color:var(--bad)}
+    .muted{color:var(--muted)}
+    .inline-input{padding:8px 10px;border:1px solid #e5e7eb;border-radius:10px;width:240px}
+    .score{font-weight:700}
+    .footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;border-top:1px solid #e5e7eb;padding-top:12px}
+    .hidden{display:none !important}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <header>
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.09 6.26H21l-5.17 3.76L16.91 21 12 16.98 7.09 21l1.08-7.98L3 9.26h6.91L12 3z" fill="#22c55e"/></svg>
+    <h1>Grade 3 Interactive Activities — Nature Classroom</h1>
+    <span class="muted" aria-live="polite" id="activityCount"></span>
+  </header>
+
+  <div class="wrap">
+    <div class="toolbar">
+      <button class="ghost" id="btnShuffle" title="Shuffle questions">Shuffle</button>
+      <button class="ghost" id="btnReset" title="Reset all activities">Reset All</button>
+      <button class="ghost" id="btnReveal" title="Reveal answers">Reveal Answers</button>
+      <span class="score" id="overallScore" aria-live="polite"></span>
+    </div>
+
+    <div class="cards">
+      <nav class="tabs" role="tablist" aria-label="Activity Types" id="tabs"></nav>
+      <section id="activityHost" class="activity" aria-live="polite"></section>
+      <div class="footer">
+        <div class="muted">Tip: Edit the content in <code>activities.json</code> or the JSON block below, then refresh.</div>
+        <button id="btnCheck">Check Answers</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Configuration: replace with your Grade 3 book content -->
+  <script type="application/json" id="activity-data">
+  {
+    "title": "Grade 3 Practice",
+    "shuffle": true,
+    "activities": [
+      {
+        "id": "mcq-animals",
+        "type": "mcq",
+        "title": "Animals: Multiple Choice",
+        "prompt": "Which animal is a mammal?",
+        "options": ["Crocodile", "Dolphin", "Sparrow", "Frog"],
+        "answerIndex": 1,
+        "explanation": "Dolphins are warm-blooded mammals and breathe air."
+      },
+      {
+        "id": "tf-plants",
+        "type": "truefalse",
+        "title": "Plants: True or False",
+        "statement": "Plants make their own food using sunlight.",
+        "answer": true,
+        "explanation": "This is photosynthesis."
+      },
+      {
+        "id": "fill-english",
+        "type": "fill",
+        "title": "English: Fill in the Blank",
+        "prompt": "The sun rises in the _____.",
+        "answer": ["east"],
+        "hints": ["Starts with E"],
+        "caseInsensitive": true
+      },
+      {
+        "id": "match-sounds",
+        "type": "match",
+        "title": "Match: Animals & Sounds",
+        "left": ["Cat", "Dog", "Cow", "Duck"],
+        "right": ["Quack", "Moo", "Bark", "Meow"],
+        "pairs": {"Cat":"Meow","Dog":"Bark","Cow":"Moo","Duck":"Quack"}
+      },
+      {
+        "id": "order-day",
+        "type": "order",
+        "title": "Order: Daily Routine",
+        "prompt": "Put the steps in order (morning).",
+        "items": ["Put on shoes", "Wake up", "Brush teeth", "Eat breakfast"],
+        "correct": ["Wake up","Brush teeth","Eat breakfast","Put on shoes"]
+      },
+      {
+        "id": "math-quick",
+        "type": "shortqa",
+        "title": "Math: Quick Quiz",
+        "prompt": "Answer the questions:",
+        "questions": [
+          {"q": "7 + 5 =", "answer": "12"},
+          {"q": "15 - 9 =", "answer": "6"},
+          {"q": "4 × 3 =", "answer": "12"}
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script>
+  // Utility helpers
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+  const uid = (p="id") => `${p}-${Math.random().toString(36).slice(2,9)}`;
+
+  let STATE = {
+    data: null,
+    current: 0,
+    reveal: false,
+    score: {correct:0,total:0}
+  };
+
+  function loadData(){
+    try{
+      const raw = document.getElementById('activity-data').textContent;
+      const data = JSON.parse(raw);
+      STATE.data = data;
+    }catch(e){
+      alert('Error reading JSON data.');
+      console.error(e);
+    }
+  }
+
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+  }
+
+  function renderTabs(){
+    const tabs = document.getElementById('tabs');
+    tabs.innerHTML = '';
+    STATE.data.activities.forEach((act, idx)=>{
+      const b = document.createElement('button');
+      b.className='tab';
+      b.setAttribute('role','tab');
+      b.setAttribute('aria-selected', idx===STATE.current ? 'true':'false');
+      b.id = `tab-${act.id}`;
+      b.textContent = act.title || `${act.type} ${idx+1}`;
+      b.addEventListener('click',()=>{STATE.current=idx;renderTabs();renderActivity();});
+      tabs.appendChild(b);
+    });
+    const count = document.getElementById('activityCount');
+    count.textContent = `${STATE.data.activities.length} activities`;
+  }
+
+  function setOverallScore(text){
+    document.getElementById('overallScore').textContent = text;
+  }
+
+  function renderActivity(){
+    const host = document.getElementById('activityHost');
+    host.innerHTML = '';
+    const act = STATE.data.activities[STATE.current];
+    const h2 = document.createElement('h2');
+    h2.textContent = act.title || 'Activity';
+    host.appendChild(h2);
+
+    const renderer = RENDERERS[act.type];
+    if(!renderer){
+      host.innerHTML += `<p class="muted">Unknown activity type: <code>${act.type}</code></p>`;
+      return;
+    }
+    renderer(host, act);
+  }
+
+  // --- RENDERERS ---
+  const RENDERERS = {
+    mcq(host, act){
+      const p = document.createElement('div');
+      p.className='prompt';
+      p.textContent = act.prompt;
+      host.appendChild(p);
+      const group = uid('mcq');
+      act.options.forEach((opt, i)=>{
+        const lbl = document.createElement('label');
+        lbl.className='option';
+        const input = document.createElement('input');
+        input.type='radio'; input.name=group; input.value=i; input.setAttribute('aria-label', opt);
+        lbl.appendChild(input);
+        const span = document.createElement('span'); span.textContent = opt; lbl.appendChild(span);
+        host.appendChild(lbl);
+      });
+      const fb = document.createElement('div'); fb.className='feedback'; host.appendChild(fb);
+      host.dataset.check = ()=>{
+        const chosen = $$(`input[name="${group}"]:checked`, host)[0];
+        if(!chosen){ fb.textContent='Choose an option.'; fb.className='feedback bad'; return 0; }
+        const ok = Number(chosen.value) === Number(act.answerIndex);
+        fb.textContent = ok ? 'Great job! ✅' : `Oops! ❌ ${act.explanation||''}`;
+        fb.className = 'feedback ' + (ok?'good':'bad');
+        return ok?1:0;
+      }
+      host.dataset.reveal = ()=>{
+        const radios = $$(`input[name="${group}"]`, host);
+        radios.forEach((r,i)=>{ if(i===Number(act.answerIndex)) r.parentElement.style.borderColor = 'var(--good)'; });
+      }
+      host.dataset.reset = ()=>{ $$(`input[name="${group}"]`, host).forEach(r=>r.checked=false); fb.textContent=''; fb.className='feedback'; }
+      host.dataset.total = 1;
+    },
+
+    truefalse(host, act){
+      const p = document.createElement('div'); p.className='prompt'; p.textContent = act.statement; host.appendChild(p);
+      const group = uid('tf');
+      ['True','False'].forEach((label,i)=>{
+        const wrap = document.createElement('label'); wrap.className='option';
+        const input=document.createElement('input'); input.type='radio'; input.name=group; input.value= label==='True';
+        wrap.appendChild(input); wrap.appendChild(document.createTextNode(label)); host.appendChild(wrap);
+      });
+      const fb = document.createElement('div'); fb.className='feedback'; host.appendChild(fb);
+      host.dataset.check = ()=>{
+        const chosen = $$(`input[name="${group}"]:checked`, host)[0];
+        if(!chosen){ fb.textContent='Pick True or False.'; fb.className='feedback bad'; return 0; }
+        const ok = (String(chosen.value) === String(act.answer));
+        fb.textContent = ok ? 'Correct! ✨' : `Not quite. ${act.explanation||''}`;
+        fb.className = 'feedback ' + (ok?'good':'bad');
+        return ok?1:0;
+      }
+      host.dataset.reveal = ()=>{ /* nothing visual beyond feedback */ };
+      host.dataset.reset = ()=>{ $$(`input[name="${group}"]`, host).forEach(r=>r.checked=false); fb.textContent=''; fb.className='feedback'; }
+      host.dataset.total = 1;
+    },
+
+    fill(host, act){
+      const p = document.createElement('div'); p.className='prompt'; p.textContent = act.prompt; host.appendChild(p);
+      const input = document.createElement('input'); input.className='inline-input'; input.setAttribute('aria-label','Your answer'); host.appendChild(input);
+      const hint = document.createElement('div'); hint.className='muted'; hint.textContent = act.hints?.[0]||''; host.appendChild(hint);
+      const fb = document.createElement('div'); fb.className='feedback'; host.appendChild(fb);
+      function norm(s){ return (act.caseInsensitive? s.toLowerCase():s).trim(); }
+      host.dataset.check = ()=>{
+        const ans = norm(input.value);
+        const ok = (act.answer||[]).some(a=> norm(String(a))===ans);
+        fb.textContent = ok ? 'Nice! ✅' : 'Try again.';
+        fb.className = 'feedback ' + (ok?'good':'bad');
+        return ok?1:0;
+      }
+      host.dataset.reveal = ()=>{ input.value = act.answer[0]; };
+      host.dataset.reset = ()=>{ input.value=''; fb.textContent=''; fb.className='feedback'; }
+      host.dataset.total = 1;
+    },
+
+    match(host, act){
+      const grid = document.createElement('div'); grid.className='match-grid'; host.appendChild(grid);
+      // Left column: prompts
+      const leftCol = document.createElement('div');
+      const rightCol = document.createElement('div');
+      grid.append(leftCol, rightCol);
+
+      const rightPool = document.createElement('div'); rightPool.className='list'; rightCol.appendChild(rightPool);
+
+      const pairs = {...act.pairs};
+      const rightItems = [...act.right];
+      shuffle(rightItems);
+
+      act.left.forEach(l=>{
+        const row = document.createElement('div'); row.className='row'; leftCol.appendChild(row);
+        const label = document.createElement('div'); label.textContent = l; row.appendChild(label);
+        const zone = document.createElement('div'); zone.className='dropzone'; zone.dataset.target = pairs[l]; row.appendChild(zone);
+      });
+
+      rightItems.forEach(r=>{
+        const pill = document.createElement('div'); pill.className='pill'; pill.textContent=r; pill.draggable=true; pill.id=uid('opt');
+        rightPool.appendChild(pill);
+      });
+
+      host.addEventListener('dragstart', e=>{ if(e.target.classList.contains('pill')){ e.dataTransfer.setData('text/plain', e.target.id); }});
+      host.addEventListener('dragover', e=>{ if(e.target.classList.contains('dropzone')){ e.preventDefault(); }});
+      host.addEventListener('drop', e=>{
+        if(e.target.classList.contains('dropzone')){
+          e.preventDefault();
+          const id = e.dataTransfer.getData('text/plain');
+          const el = document.getElementById(id);
+          if(el){ e.target.innerHTML=''; e.target.appendChild(el); }
+        }
+      });
+
+      const fb = document.createElement('div'); fb.className='feedback'; host.appendChild(fb);
+      host.dataset.check = ()=>{
+        const zones = $$('.dropzone', host);
+        let correct = 0; zones.forEach(z=>{ const placed = z.textContent.trim(); if(placed && placed===z.dataset.target){ correct++; } });
+        const total = zones.length;
+        const ok = correct===total;
+        fb.textContent = ok ? `All matched! (${correct}/${total})` : `Matched ${correct} of ${total}.`;
+        fb.className = 'feedback ' + (ok?'good':'bad');
+        return correct; // partial credit
+      }
+      host.dataset.reveal = ()=>{
+        const zones = $$('.dropzone', host);
+        zones.forEach(z=>{ z.innerHTML = ''; const pill = Array.from($$('.pill', host)).find(p=>p.textContent.trim()===z.dataset.target); if(pill){ z.appendChild(pill); }});
+      }
+      host.dataset.reset = ()=>{
+        // Move all pills back to pool
+        const pool = $$('.list', host)[0];
+        $$('.dropzone .pill', host).forEach(p=>pool.appendChild(p));
+        $$('.dropzone', host).forEach(z=> z.innerHTML='');
+        fb.textContent=''; fb.className='feedback';
+      }
+      host.dataset.total = act.left.length;
+    },
+
+    order(host, act){
+      const p = document.createElement('div'); p.className='prompt'; p.textContent = act.prompt||'Order the items:'; host.appendChild(p);
+      const list = document.createElement('div'); list.className='list'; host.appendChild(list);
+      const items = [...act.items]; shuffle(items);
+      items.forEach(it=>{ const pill=document.createElement('div'); pill.className='pill'; pill.textContent=it; pill.draggable=true; list.appendChild(pill); });
+
+      let dragEl=null; list.addEventListener('dragstart',e=>{ if(e.target.classList.contains('pill')){ dragEl=e.target; }});
+      list.addEventListener('dragover',e=>{ e.preventDefault(); const target = e.target.closest('.pill'); if(!target||target===dragEl)return; const rect=target.getBoundingClientRect(); const before=(e.clientX-rect.left)/(rect.right-rect.left) < 0.5; list.insertBefore(dragEl, before?target:target.nextSibling); });
+
+      const fb = document.createElement('div'); fb.className='feedback'; host.appendChild(fb);
+      host.dataset.check = ()=>{
+        const current = $$('.pill', list).map(p=>p.textContent.trim());
+        const total = act.correct.length;
+        let correct=0; for(let i=0;i<total;i++){ if(current[i]===act.correct[i]) correct++; }
+        const ok = correct===total; fb.textContent = ok? 'Perfect order! ✅' : `You placed ${correct}/${total} in the right spot.`;
+        fb.className='feedback ' + (ok?'good':'bad');
+        return correct;
+      }
+      host.dataset.reveal = ()=>{
+        list.innerHTML=''; act.correct.forEach(it=>{ const pill=document.createElement('div'); pill.className='pill'; pill.textContent=it; pill.draggable=true; list.appendChild(pill); });
+      }
+      host.dataset.reset = ()=>{ list.innerHTML=''; const shuffled=[...act.items]; shuffle(shuffled).forEach(it=>{ const pill=document.createElement('div'); pill.className='pill'; pill.textContent=it; pill.draggable=true; list.appendChild(pill); }); fb.textContent=''; fb.className='feedback'; }
+      host.dataset.total = act.correct.length;
+    },
+
+    shortqa(host, act){
+      const p = document.createElement('div'); p.className='prompt'; p.textContent = act.prompt||'Answer:'; host.appendChild(p);
+      const table = document.createElement('div'); table.setAttribute('role','group'); host.appendChild(table);
+      act._ids = [];
+      act.questions.forEach((q,i)=>{
+        const row = document.createElement('div'); row.className='row'; table.appendChild(row);
+        const label = document.createElement('label'); label.textContent = q.q; label.setAttribute('for', `qa-${i}`); row.appendChild(label);
+        const input = document.createElement('input'); input.className='inline-input'; input.id=`qa-${i}`; input.dataset.answer = q.answer; row.appendChild(input);
+        act._ids.push(input.id);
+      });
+      const fb = document.createElement('div'); fb.className='feedback'; host.appendChild(fb);
+      host.dataset.check = ()=>{
+        let correct=0; act._ids.forEach(id=>{ const inp=document.getElementById(id); const v=inp.value.trim(); const ok = String(v).toLowerCase()===String(inp.dataset.answer).toLowerCase(); inp.style.borderColor = ok? 'var(--good)':'var(--bad)'; if(ok) correct++; });
+        const total = act.questions.length; fb.textContent = correct===total ? 'All correct! ✨' : `${correct}/${total} correct.`; fb.className='feedback ' + (correct===total?'good':'bad');
+        return correct;
+      }
+      host.dataset.reveal = ()=>{ act._ids.forEach(id=>{ const inp=document.getElementById(id); inp.value = inp.dataset.answer; inp.style.borderColor='var(--good)'; }); }
+      host.dataset.reset = ()=>{ act._ids.forEach(id=>{ const inp=document.getElementById(id); inp.value=''; inp.style.borderColor='#e5e7eb'; }); fb.textContent=''; fb.className='feedback'; }
+      host.dataset.total = act.questions.length;
+    }
+  };
+
+  function checkCurrent(){
+    const host = document.getElementById('activityHost');
+    const total = Number(host.dataset.total||1);
+    const earned = (host.dataset.check? host.dataset.check():0);
+    return {earned, total};
+  }
+
+  function revealCurrent(){
+    const host = document.getElementById('activityHost');
+    if(host.dataset.reveal) host.dataset.reveal();
+  }
+
+  function resetAll(){
+    STATE.score={correct:0,total:0}; setOverallScore('');
+    // Rerender current so it resets via renderer
+    renderActivity();
+  }
+
+  function attachGlobalHandlers(){
+    document.getElementById('btnCheck').addEventListener('click', ()=>{
+      const {earned, total} = checkCurrent();
+      STATE.score.correct += earned; STATE.score.total += total;
+      setOverallScore(`Score so far: ${STATE.score.correct}/${STATE.score.total}`);
+    });
+    document.getElementById('btnReveal').addEventListener('click', ()=>{ revealCurrent(); });
+    document.getElementById('btnReset').addEventListener('click', resetAll);
+    document.getElementById('btnShuffle').addEventListener('click', ()=>{
+      shuffle(STATE.data.activities); STATE.current=0; renderTabs(); renderActivity();
+    });
+  }
+
+  // INIT
+  loadData();
+  if(STATE.data){
+    if(STATE.data.shuffle){ shuffle(STATE.data.activities); }
+    renderTabs();
+    renderActivity();
+    attachGlobalHandlers();
+  }
+  </script>
+</body>
+</html>
